@@ -1,26 +1,24 @@
+import argparse
 import os
-from dotenv import load_dotenv
 from google import genai
+from dotenv import load_dotenv
 
-# Charger la clé API depuis .env
-load_dotenv()
+def generate(prompt: str) -> str:
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("Définis la variable d'environnement GEMINI_API_KEY")
+    client = genai.Client(api_key=api_key)
+    resp = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt
+    )
+    return resp.text
 
-# Initialiser le client (il lit automatiquement GEMINI_API_KEY)
-client = genai.Client()
-
-# Exemple de texte (prompt)
-prompt = """
-Tu es un physicien et électronicien brillant. 
-Explique de manière claire et simple le fonctionnement d’un transformateur électrique, 
-et donne un exemple d’application pratique dans la vie quotidienne.
-"""
-
-# Envoyer la requête à Gemini
-response = client.models.generate_content(
-    model="gemini-2.5-flash",  # rapide et gratuit pour les tests
-    contents=prompt
-)
-
-# Afficher la réponse du modèle
-print("=== Réponse de Gemini ===")
-print(response.text)
+if __name__ == "__main__":
+    load_dotenv()
+    parser = argparse.ArgumentParser(description="Demo Gemini texte")
+    parser.add_argument("-p", "--prompt", help="Texte à envoyer au modèle")
+    args = parser.parse_args()
+    prompt = args.prompt or input("👉 Entrez votre prompt : ")
+    print("\n=== Réponse ===\n")
+    print(generate(prompt))
